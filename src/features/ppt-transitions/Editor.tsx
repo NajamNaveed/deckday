@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { effects, type Effect, type Slide, type Speed } from '@/lib/pptx';
+import { styles as animations, type Animation } from '@/lib/pptx/animate';
+import Preview from './Preview';
 import type { Job } from './worker';
 
 type Reply = { slides?: Slide[]; output?: ArrayBuffer; error?: string };
@@ -30,6 +32,9 @@ export default function Editor() {
   const [slides, setSlides] = useState<Slide[]>([]);
   const [history, setHistory] = useState<Effect[][]>([[]]);
   const [speed, setSpeed] = useState<Speed>('med');
+  const [animation, setAnimation] = useState<Animation['style'] | ''>('');
+  const [auto, setAuto] = useState(false);
+  const [replace, setReplace] = useState(false);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const choices = history[history.length - 1];
@@ -45,6 +50,7 @@ export default function Editor() {
     setStatus(reply.error ?? '');
     if (!reply.slides) return;
     setFile(next);
+    setReplace(false);
     setSlides(reply.slides);
     setHistory([reply.slides.map(() => 'keep')]);
   }
@@ -53,7 +59,7 @@ export default function Editor() {
     if (!file) return;
     setBusy(true);
     setStatus('Preparing your download…');
-    const reply = await run({ file, choices, speed });
+    const reply = await run({ file, choices, speed, animation: animation ? { style: animation, auto, replace } : undefined });
     setBusy(false);
     if (!reply.output) return setStatus(reply.error ?? 'Download failed.');
     const url = URL.createObjectURL(new Blob([reply.output], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }));
@@ -93,7 +99,25 @@ export default function Editor() {
               <option value="slow">Slow</option><option value="med">Medium</option><option value="fast">Fast</option>
             </select>
           </div>
-          <p className="mt-2 text-sm text-(--muted)">Speed applies to every slide you change.</p>
+          <p className="mt-2 text-sm text-(--muted)">Speed applies to animations and to transitions you change.</p>
+          <fieldset className="mt-6">
+            <legend className="font-bold">Text animations</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <select aria-label="Animation style" className={select} value={animation} onChange={(e) => setAnimation(e.target.value as Animation['style'] | '')}>
+                <option value="">No change</option>
+                {Object.keys(animations).map((n) => <option key={n}>{n}</option>)}
+              </select>
+              <select aria-label="Start animations" className={select} value={auto ? 'auto' : 'click'} onChange={(e) => setAuto(e.target.value === 'auto')}>
+                <option value="click">On click</option><option value="auto">Automatically</option>
+              </select>
+            </div>
+            {animation && slides.some((s) => s.animated) && (
+              <label className="mt-2 block">
+                <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} /> Replace existing animations on {slides.filter((s) => s.animated).length} slide(s)
+              </label>
+            )}
+            {animation && <Preview lines={slides[0].lines} style={animation} dur={{ slow: 1000, med: 500, fast: 250 }[speed]} />}
+          </fieldset>
           <ol className="mt-4">
             {slides.map((s, i) => (
               <li key={s.path} className="flex items-center justify-between gap-3 border-b border-(--muted)/30 py-2">

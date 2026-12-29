@@ -1,9 +1,10 @@
 import JSZip from 'jszip';
+import { hasAnimation, setAnimation, type Animation } from './animate';
 
 export const effects = ['keep', 'none', 'fade', 'push', 'wipe', 'split', 'cover'] as const;
 export type Effect = (typeof effects)[number];
 export type Speed = 'slow' | 'med' | 'fast';
-export type Slide = { path: string; title: string };
+export type Slide = { path: string; title: string; lines: string[]; animated: boolean };
 
 const MB = 1024 * 1024;
 const xml: Record<Exclude<Effect, 'keep' | 'none'>, string> = {
@@ -42,8 +43,9 @@ async function part(zip: JSZip, path: string) {
 export async function readSlides(data: ArrayBuffer): Promise<Slide[]> {
   const { zip, paths } = await open(data);
   return Promise.all(paths.map(async (path, i) => {
-    const text = (await part(zip, path)).match(/<a:t>([^<]*)<\/a:t>/)?.[1];
-    return { path, title: text ? decode(text).slice(0, 60) : `Slide ${i + 1}` };
+    const xmlText = await part(zip, path);
+    const lines = [...xmlText.matchAll(/<a:t>([^<]+)<\/a:t>/g)].slice(0, 4).map((m) => decode(m[1]).slice(0, 60));
+    return { path, title: lines[0] ?? `Slide ${i + 1}`, lines, animated: hasAnimation(xmlText) };
   }));
 }
 
@@ -67,11 +69,14 @@ export function setTransition(slide: string, effect: Effect, speed: Speed): stri
   return clean.slice(0, at) + next + clean.slice(at);
 }
 
-export async function writeDeck(data: ArrayBuffer, choices: Effect[], speed: Speed): Promise<ArrayBuffer> {
+export async function writeDeck(data: ArrayBuffer, choices: Effect[], speed: Speed, animation?: Animation): Promise<ArrayBuffer> {
   const { zip, paths } = await open(data);
   for (const [i, path] of paths.entries()) {
     const effect = choices[i] ?? 'keep';
-    if (effect !== 'keep') zip.file(path, setTransition(await part(zip, path), effect, speed));
+    if (effect === 'keep' && !animation) continue;
+    let text = setTransition(await part(zip, path), effect, speed);
+    if (animation) text = setAnimation(text, animation, { slow: 1000, med: 500, fast: 250 }[speed]);
+    zip.file(path, text);
   }
   return zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
 }

@@ -8,3 +8,8 @@ body { background: var(--bg); color: var(--ink); font-family: system-ui, sans-se
 a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 /* the one signature element: a stack of slides */
 .stack { background: var(--surface); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 8px 8px 0 var(--mark), 16px 16px 0 var(--accent); }
+@keyframes appear { from { opacity: 0 } }
+@keyframes fade { from { opacity: 0 } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+@keyframes fly { from { transform: translateY(8rem) } }
+@media (prefers-reduced-motion: reduce) { .stack li { animation: none !important; } }
