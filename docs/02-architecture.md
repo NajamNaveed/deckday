@@ -3,7 +3,7 @@
 | Need | Choice |
 |---|---|
 | App | Next.js (App Router), TypeScript strict, Tailwind CSS |
-| PPTX | JSZip and the browser's XML APIs |
+| PPTX | JSZip and targeted string edits (DOMParser is not available in Web Workers) |
 | PDF | pdf-lib |
 | Local data | IndexedDB |
 | Login and database (from Phase 5) | Supabase |

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+import Editor from '@/features/ppt-transitions/Editor';
 
 export const metadata: Metadata = { title: 'Add transitions to PPT | DeckDay' };
 
 export default function PptTransitions() {
   return (
     <>
-      <h1 className="text-3xl font-extrabold">PPT transitions</h1>
-      <p className="mt-3 text-(--muted)">File upload is not ready yet. It arrives in the next version.</p>
+      <h1 className="text-3xl font-extrabold">Add transitions to your PPT</h1>
+      <Editor />
     </>
   );
 }

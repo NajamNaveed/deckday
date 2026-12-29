@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'DeckDay', description: 'Study and pr
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
+      <body suppressHydrationWarning>
         <div className="mx-auto max-w-3xl px-5 py-6">
           <header><Link href="/" className="text-xl font-extrabold">DeckDay</Link></header>
           <main className="py-10">{children}</main>
