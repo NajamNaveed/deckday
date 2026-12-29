@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+:root { --bg:#f5f7fc; --surface:#ffffff; --ink:#17214a; --muted:#545d7e; --accent:#3346c9; --mark:#ffc53d; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#10152b; --surface:#1a2140; --ink:#eef0fb; --muted:#aab1d0; --accent:#a9b4ff; --mark:#ffc53d; color-scheme: dark; }
+}
+body { background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* the one signature element: a stack of slides */
+.stack { background: var(--surface); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 8px 8px 0 var(--mark), 16px 16px 0 var(--accent); }
